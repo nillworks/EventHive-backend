@@ -1,8 +1,12 @@
 import express, { Request, Response } from 'express';
+import { rootRoute } from './routes';
+import globalErrorHandler from './middleware/globalErrorHandler';
 
 const app = express();
 
 app.use(express());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.get('/', (req: Request, res: Response) => {
   res.status(200).json({
@@ -11,5 +15,9 @@ app.get('/', (req: Request, res: Response) => {
     author: 'Shipon Roy',
   });
 });
+
+// All Route Handle this is root route
+app.use(rootRoute);
+app.use(globalErrorHandler);
 
 export default app;
