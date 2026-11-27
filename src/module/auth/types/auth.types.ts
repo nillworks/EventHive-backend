@@ -4,3 +4,8 @@ export interface IUserPayload {
   password: string;
   role: string;
 }
+
+export interface loginUserPayload {
+  email: string;
+  password: string;
+}

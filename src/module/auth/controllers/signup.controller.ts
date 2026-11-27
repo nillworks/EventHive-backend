@@ -13,7 +13,6 @@ const signupController = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error) {
-    console.log(error);
     sendResponse(res, {
       statusCode: 400,
       success: false,

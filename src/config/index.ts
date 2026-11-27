@@ -10,6 +10,7 @@ const config = {
   connection_string: process.env.DATABASE_URL,
   jwt_secret: process.env.JWT_SECRET as string,
   refresh_secret: process.env.JWT_REFRESH_SECRET,
+  jwt_expires_in: process.env.JWT_EXPIRES_IN as string,
 };
 
 export default config;

@@ -21,7 +21,7 @@ const signupService = async (payload: IUserPayload) => {
 
   const result = await createUser(createNewUserPayload);
 
-  return result;
+  return result.rows[0];
 };
 
 export default signupService;
