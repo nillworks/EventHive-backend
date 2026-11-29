@@ -1,8 +1,12 @@
+import { Request } from 'express';
 import { createEvent } from '../repositories/event.repositories';
-import { IEvent } from '../types/event.types';
 
-const createEventService = async (eventPayload: IEvent) => {
-  const result = await createEvent(eventPayload);
+const createEventService = async (req: Request) => {
+  if (!req.user) {
+    throw new Error('Authenticated user is required');
+  }
+
+  const result = await createEvent(req.body, req.user.id);
 
   return result;
 };
