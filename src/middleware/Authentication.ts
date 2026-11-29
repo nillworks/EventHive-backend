@@ -44,7 +44,7 @@ const Authentication = (...roles: IUserRole[]) => {
             'Forbidden! You do not have permission to access this resource.!!',
         });
       }
-
+      console.log(user);
       req.user = decoded;
 
       next();

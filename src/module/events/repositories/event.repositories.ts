@@ -117,3 +117,41 @@ export const updateEvent = async (
 
   return result.rows[0] ?? null;
 };
+
+export const deleteEvent = async (id: number, organizerId: number) => {
+  // check event exists
+  const eventExists = await pool.query(
+    `SELECT id , organizerId FROM events WHERE id =$1 FOR UPDATE`,
+    [id],
+  );
+
+  if (eventExists.rowCount === 0) {
+    throw new Error('Event not found!!');
+  }
+
+  // Check event ownership
+
+  if (eventExists.rows[0].organizerId !== organizerId) {
+    throw new Error('You are not allowed to delete this event');
+  }
+
+  const bookingResult = await pool.query(
+    `SELECT id
+       FROM bookings
+       WHERE event_id = $1
+       AND status = $2
+       LIMIT 1`,
+    [id, 'confirmed'],
+  );
+
+  if (bookingResult.rows.length > 0) {
+    throw Object.assign(
+      new Error('Cannot delete event with confirmed bookings'),
+      { statusCode: 400 },
+    );
+  }
+
+  const deleteEvent = await pool.query('DELETE FROM events WHERE id =$1');
+
+  return deleteEvent.rows;
+};
