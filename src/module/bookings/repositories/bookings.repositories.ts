@@ -53,3 +53,47 @@ export const ticketsBooking = async (createBookingPayload: any) => {
     total_price: Number(bookingResult.rows[0].total_price),
   };
 };
+
+export const getUserBookings = async (userId: number) => {
+  const result = await pool.query(
+    `
+    SELECT
+      b.id,
+      b.tickets_booked,
+      b.total_price,
+      b.status,
+      b.created_at,
+
+      e.id AS event_id,
+      e.title,
+      e.date,
+      e.location
+
+    FROM bookings AS b
+
+    INNER JOIN events AS e
+    ON b.event_id = e.id
+
+    WHERE b.attendee_id = $1
+
+    ORDER BY b.created_at DESC
+    `,
+    [userId],
+  );
+
+  return result.rows.map(booking => ({
+    id: booking.id,
+
+    event: {
+      id: booking.event_id,
+      title: booking.title,
+      date: booking.date,
+      location: booking.location,
+    },
+
+    tickets_booked: booking.tickets_booked,
+    total_price: booking.total_price,
+    status: booking.status,
+    created_at: booking.created_at,
+  }));
+};
