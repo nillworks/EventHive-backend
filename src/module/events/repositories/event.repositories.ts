@@ -56,3 +56,26 @@ export const getAllEvents = async (search?: string) => {
 
   return result.rows;
 };
+
+export const getByIdEvent = async (id: string) => {
+  const result = await pool.query(
+    `
+    SELECT * FROM events WHERE id = $1
+    `,
+    [id],
+  );
+
+  // Check event exists
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  const userInformation = await pool.query(
+    `SELECT id, name, email FROM users WHERE id = $1`,
+    [result.rows[0].organizer_id],
+  );
+
+  delete userInformation.rows[0].password;
+
+  return { ...result.rows[0], organizer: userInformation.rows[0] };
+};
