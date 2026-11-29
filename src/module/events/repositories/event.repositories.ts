@@ -1,19 +1,39 @@
 import { pool } from '../../../database';
 import { IEvent } from '../types/event.types';
 
-export const createEvent = async (eventPayload: IEvent) => {
+export const createEvent = async (
+  eventPayload: IEvent,
+  organizerId: number,
+) => {
   const { title, description, category, date, location, total_seats, price } =
     eventPayload;
 
   const result = await pool.query(
     `
-
-INSERT INTO events (
-title,  description,  category,  date,  location,  total_seats, price,
-) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *
-
+      INSERT INTO events (
+        title,
+        description,
+        category,
+        date,
+        location,
+        total_seats,
+        available_seats,
+        price,
+        organizer_id
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
+      RETURNING *
     `,
-    [title, description, category, date, location, total_seats, price],
+    [
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      price,
+      organizerId,
+    ],
   );
 
   return result.rows[0];

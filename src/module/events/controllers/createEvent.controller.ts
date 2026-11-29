@@ -4,7 +4,8 @@ import sendResponse from '../../../utils/sendResponse';
 
 const createEventController = async (req: Request, res: Response) => {
   try {
-    const result = await createEventService(req.body);
+    console.log(req.user);
+    const result = await createEventService(req);
 
     sendResponse(res, {
       statusCode: 200,
