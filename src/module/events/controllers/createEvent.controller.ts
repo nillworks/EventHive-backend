@@ -8,7 +8,7 @@ const createEventController = async (req: Request, res: Response) => {
     const result = await createEventService(req);
 
     sendResponse(res, {
-      statusCode: 200,
+      statusCode: 201,
       success: true,
       message: 'Event created successfully',
       data: result,
