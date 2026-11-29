@@ -16,7 +16,8 @@ const createEventController = async (req: Request, res: Response) => {
     sendResponse(res, {
       statusCode: 400,
       success: false,
-      message: error instanceof Error ? error.message : 'failed to login!!',
+      message:
+        error instanceof Error ? error.message : 'failed to event create!!',
       error: error,
     });
   }

@@ -75,7 +75,45 @@ export const getByIdEvent = async (id: string) => {
     [result.rows[0].organizer_id],
   );
 
-  delete userInformation.rows[0].password;
-
   return { ...result.rows[0], organizer: userInformation.rows[0] };
+};
+
+export const updateEvent = async (
+  updateEventPayload: any,
+  id: number,
+  userId: number,
+) => {
+  const { title, description, category, date, location, total_seats, price } =
+    updateEventPayload;
+
+  // const
+
+  const result = await pool.query(
+    `
+      UPDATE events
+       SET 
+         title = COALESCE($1, title),
+         description = COALESCE($2, description),
+         category = COALESCE($3, category),
+         date = COALESCE($4, date),
+         location = COALESCE($5, location),
+         total_seats = COALESCE($6, total_seats),
+         price = COALESCE($7, price),
+         updated_at = NOW()
+       WHERE id = $8
+       RETURNING *
+    `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+    ],
+  );
+
+  return result.rows[0] ?? null;
 };

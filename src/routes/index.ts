@@ -5,6 +5,6 @@ import { eventRoute } from '../module/events/routes';
 const router = Router();
 
 router.use('/api/v1/auth', authRoute);
-router.use('/api/v1/event', eventRoute);
+router.use('/api/v1/events', eventRoute);
 
 export const rootRoute = router;
