@@ -121,7 +121,7 @@ export const updateEvent = async (
 export const deleteEvent = async (id: number, organizerId: number) => {
   // check event exists
   const eventExists = await pool.query(
-    `SELECT id , organizerId FROM events WHERE id =$1 FOR UPDATE`,
+    `SELECT id , organizer_id FROM events WHERE id =$1 FOR UPDATE`,
     [id],
   );
 
@@ -130,7 +130,6 @@ export const deleteEvent = async (id: number, organizerId: number) => {
   }
 
   // Check event ownership
-
   if (eventExists.rows[0].organizerId !== organizerId) {
     throw new Error('You are not allowed to delete this event');
   }
