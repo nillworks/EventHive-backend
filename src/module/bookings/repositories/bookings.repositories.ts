@@ -97,3 +97,67 @@ export const getUserBookings = async (userId: number) => {
     created_at: booking.created_at,
   }));
 };
+
+export const bookingCancel = async (userId: number, bookingId: number) => {
+  // 1. Find booking and lock its row
+  const bookingResult = await pool.query(
+    `SELECT
+        b.id,
+        b.event_id,
+        b.attendee_id,
+        b.tickets_booked,
+        b.total_price,
+        b.status,
+        e.date
+      FROM bookings AS b
+      INNER JOIN events AS e ON b.event_id = e.id
+      WHERE b.id = $1
+      FOR UPDATE OF b`,
+    [bookingId],
+  );
+
+  if (bookingResult.rows.length === 0) {
+    throw throwErrorResponse(404, 'Booking not found');
+  }
+
+  // 2. Check booking ownership
+  if (Number(bookingResult.rows[0].attendee_id) !== Number(userId)) {
+    throw throwErrorResponse(
+      403,
+      'You are not authorized to cancel this booking',
+    );
+  }
+
+  // 3. Check booking status
+  if (bookingResult.rows[0].status === 'cancelled') {
+    throw throwErrorResponse(409, 'Booking is already cancelled');
+  }
+
+  // 4. Check event date
+  if (new Date(bookingResult.rows[0].date).getTime() <= Date.now()) {
+    throw throwErrorResponse(
+      400,
+      'Cannot cancel booking after the event has started',
+    );
+  }
+
+  // 5. Restore available seats
+  await pool.query(
+    `UPDATE events
+       SET available_seats = available_seats + $1
+       WHERE id = $2`,
+    [bookingResult.rows[0].tickets_booked, bookingResult.rows[0].event_id],
+  );
+
+  // 6. Update booking status
+  const cancelledBooking = await pool.query(
+    `UPDATE bookings
+       SET status = 'cancelled',
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING *`,
+    [bookingId],
+  );
+
+  return cancelledBooking.rows[0];
+};
