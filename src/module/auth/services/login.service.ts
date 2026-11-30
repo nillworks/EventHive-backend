@@ -7,8 +7,6 @@ import jwt from 'jsonwebtoken';
 const loginService = async (loginUserPayload: loginUserPayload) => {
   const user = await findUserByEmail(loginUserPayload.email);
 
-  console.log(user);
-
   // if not user existing
   if (!user) {
     throw new Error('User does not exist in the database');
