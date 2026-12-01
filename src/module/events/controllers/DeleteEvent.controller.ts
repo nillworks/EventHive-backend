@@ -1,8 +1,12 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import sendResponse from '../../../utils/sendResponse';
 import deleteEventService from '../services/deleteEvent.service';
 
-const deleteEventController = async (req: Request, res: Response) => {
+const deleteEventController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     if (!req.user) {
       throw new Error('user not found!!');
@@ -17,16 +21,17 @@ const deleteEventController = async (req: Request, res: Response) => {
       statusCode: 200,
       success: true,
       message: 'Event deleted successfully',
-      data: result,
+      data: result && null,
     });
   } catch (error) {
-    sendResponse(res, {
-      statusCode: 400,
-      success: false,
-      message:
-        error instanceof Error ? error.message : 'failed to get all events!!',
-      error: error,
-    });
+    next(error);
+    // sendResponse(res, {
+    //   statusCode: 400,
+    //   success: false,
+    //   message:
+    //     error instanceof Error ? error.message : 'failed to get all events!!',
+    //   error: error,
+    // });
   }
 };
 

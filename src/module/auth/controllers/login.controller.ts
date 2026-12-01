@@ -8,12 +8,11 @@ const loginController = async (req: Request, res: Response) => {
     const { refreshToken } = result;
 
     res.cookie('refreshToken', refreshToken, {
-      secure: false,
       httpOnly: true,
-      sameSite: 'lax',
-      // maxAge,
+      secure: true,
+      sameSite: 'none',
       path: '/',
-      domain: 'localhost',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     sendResponse(res, {

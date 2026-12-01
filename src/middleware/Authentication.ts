@@ -11,7 +11,7 @@ const Authentication = (...roles: IUserRole[]) => {
 
       const token = bearerToken
         ? bearerToken.split(' ')[1]
-        : req.headers.authentication;
+        : req.headers.authorization;
 
       if (!token) {
         return res.status(401).json({

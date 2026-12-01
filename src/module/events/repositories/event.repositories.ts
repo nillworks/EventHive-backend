@@ -182,12 +182,12 @@ export const deleteEvent = async (id: number, organizerId: number) => {
   );
 
   if (eventExists.rowCount === 0) {
-    throw new Error('Event not found!!');
+    throw throwErrorResponse(404, 'Event not found!!');
   }
 
   // Check event ownership
-  if (eventExists.rows[0].organizerId !== organizerId) {
-    throw new Error('You are not allowed to delete this event');
+  if (eventExists.rows[0].organizer_id !== organizerId) {
+    throw throwErrorResponse(403, 'You are not allowed to delete this event');
   }
 
   const bookingResult = await pool.query(
@@ -200,13 +200,13 @@ export const deleteEvent = async (id: number, organizerId: number) => {
   );
 
   if (bookingResult.rows.length > 0) {
-    throw Object.assign(
-      new Error('Cannot delete event with confirmed bookings'),
-      { statusCode: 400 },
+    throw throwErrorResponse(
+      400,
+      'Cannot delete event with confirmed bookings',
     );
   }
 
-  const deleteEvent = await pool.query('DELETE FROM events WHERE id =$1');
+  const deleteEvent = await pool.query('DELETE FROM events WHERE id =$1', [id]);
 
   return deleteEvent.rows;
 };
